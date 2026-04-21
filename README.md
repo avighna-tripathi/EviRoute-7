@@ -231,6 +231,8 @@ HEMA-NET-AI is best understood as an **architectural prototype** and **research 
 
 ## Author
 
+**Krish Shah**
+**Lakshita Roat**
 **Avighna Tripathi**
 
 ## Citation
