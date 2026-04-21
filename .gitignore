@@ -1,0 +1,72 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Build and packaging artifacts
+build/
+dist/
+site/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Virtual environments
+venv/
+.venv/
+env/
+.envrc
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Test and coverage outputs
+.coverage
+.coverage.*
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+htmlcov/
+coverage.xml
+
+# Logs
+*.log
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local databases and vector stores
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.parquet
+*.faiss
+*.ann
+*.bin
+chroma/
+chromadb/
+qdrant_storage/
+milvus/
+weaviate/
+vector_store/
+vectorstores/
+
+# Model and cache directories
+.cache/
+.huggingface/
+hf_home/
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.iml
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
