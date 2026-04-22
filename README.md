@@ -1,17 +1,21 @@
-# HEMA-NET-AI
+# EviRoute
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![LangGraph](https://img.shields.io/badge/Framework-LangGraph-green)
 ![Architecture](https://img.shields.io/badge/Architecture-Hierarchical%20Multi-Agent-orange)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
+<<<<<<< HEAD
 **HEMA-NET-AI** is a research-oriented Python project  that explores long-context reasoning through a **Hierarchical Multi-Agent Network** built on top of **LangGraph**. The system is designed for scenarios where standard single-agent LLM inference degrades over extremely long inputs, particularly in the regime of **100k-token context reasoning**.
+=======
+**EviRoute** is a research-oriented Python project by **Avighna Tripathi** that explores long-context reasoning through a **Hierarchical Multi-Agent Network** built on top of **LangGraph**. The system is designed for scenarios where standard single-agent LLM inference degrades over extremely long inputs, particularly in the regime of **100k-token context reasoning**.
+>>>>>>> 0d6f5a9 (Rename HMA to EviRoute across codebase and docs)
 
 ## Abstract
 
 Large Language Models often exhibit performance degradation when asked to reason over very large contexts. As prompt length increases, systems can suffer from retrieval noise, incomplete evidence selection, contradiction propagation, and coordination inefficiencies. Naive chain-of-thought expansion or large unstructured agent swarms frequently introduce additional epistemic misalignment rather than resolving it.
 
-HEMA-NET-AI addresses this problem with a **three-phase Hierarchical Multi-Agent Network**:
+EviRoute addresses this problem with a **three-phase Hierarchical Multi-Agent Network**:
 
 1. **Adaptive Evidence-Aware Vector Router (AEVR)** reduces the effective reasoning burden by routing only the most relevant document slices to specialized agents.
 2. **Bounded Specialized Agents** provide parallel but disciplined reasoning over routed evidence, while a dedicated **Memory Agent** performs conflict resolution through a truth-discovery mechanism.
@@ -59,7 +63,7 @@ The final stage aggregates resolved evidence into a coherent answer.
 
 - The **Executive Agent** begins with a prior over candidate answers conditioned on the original query.
 - It updates that prior using reliability-calibrated evidence likelihoods derived from the Memory Agent's resolved outputs.
-- Instead of plain summarization or majority voting, HEMA-NET-AI approximates a **Bayesian Nash Equilibrium-style aggregation**, where the final answer is influenced by the historical trustworthiness of contributing agents.
+- Instead of plain summarization or majority voting, EviRoute approximates a **Bayesian Nash Equilibrium-style aggregation**, where the final answer is influenced by the historical trustworthiness of contributing agents.
 
 This design treats final-answer generation as a structured probabilistic synthesis problem rather than a purely stylistic summarization task.
 
@@ -68,14 +72,14 @@ This design treats final-answer generation as a structured probabilistic synthes
 The current implementation in this repository is organized as follows:
 
 ```text
-HEMA-NET-AI/
+EviRoute/
 |-- .gitignore
 |-- requirements.txt
 |-- README.md
-|-- hma_ingestion.py
+|-- eviroute_ingestion.py
 |-- aevr.py
 |-- langgraph_foundation.py
-|-- hma_graph.py
+|-- eviroute_graph.py
 |-- integration_harness.py
 `-- test_run.py
 ```
@@ -88,7 +92,7 @@ If you prefer to reason about the architecture in a more paper-like decompositio
 - `agents.py` -> `langgraph_foundation.py`
 - `memory_engine.py` -> `langgraph_foundation.py`
 - `executive.py` -> `langgraph_foundation.py`
-- `main_graph.py` -> `hma_graph.py`
+- `main_graph.py` -> `eviroute_graph.py`
 
 ## Installation & Setup
 
@@ -161,14 +165,14 @@ If you are running inside **Kaggle**, you do not need to keep the Ollama path. T
 Set:
 
 ```bash
-export HMA_LLM_MODE=mock
+export EVIROUTE_LLM_MODE=mock
 ```
 
 Or in a Kaggle notebook cell:
 
 ```python
 import os
-os.environ["HMA_LLM_MODE"] = "mock"
+os.environ["EVIROUTE_LLM_MODE"] = "mock"
 ```
 
 In this mode:
@@ -185,7 +189,7 @@ This is useful for architecture validation, state tracing, and debugging in Kagg
 ### Run the full LangGraph pipeline
 
 ```bash
-python hma_graph.py
+python eviroute_graph.py
 ```
 
 This executes the assembled graph with a mock document and query, then prints state updates and the final graph state.
@@ -222,7 +226,7 @@ This lightweight script validates the early pipeline from document processing th
 
 ## Research Direction
 
-HEMA-NET-AI is best understood as an **architectural prototype** and **research scaffold** for long-context reasoning. The current implementation emphasizes:
+EviRoute is best understood as an **architectural prototype** and **research scaffold** for long-context reasoning. The current implementation emphasizes:
 
 - interpretability of routing and aggregation
 - modular decomposition of agent responsibilities

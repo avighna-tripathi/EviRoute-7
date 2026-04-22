@@ -1,4 +1,4 @@
-"""Adaptive Evidence-Aware Vector Router for HMA-Net."""
+"""Adaptive Evidence-Aware Vector Router for EviRoute."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from hma_ingestion import _get_embedding_model
+from eviroute_ingestion import _get_embedding_model
 
 
 AGENT_NAMES = (
@@ -106,4 +106,3 @@ class AEVR:
             ]
 
         return routing_map
-

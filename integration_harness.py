@@ -1,4 +1,4 @@
-"""Small end-to-end harness for HMA-Net ingestion and AEVR routing."""
+"""Small end-to-end harness for EviRoute ingestion and AEVR routing."""
 
 from __future__ import annotations
 
@@ -7,11 +7,11 @@ from pathlib import Path
 from typing import Any
 
 from aevr import AEVR
-from hma_ingestion import process_document
+from eviroute_ingestion import process_document
 
 
 SAMPLE_TEXT = """
-HMA-Net is designed to improve long-context reasoning over very large documents.
+EviRoute is designed to improve long-context reasoning over very large documents.
 The system first splits a document into bounded slices and embeds each slice into
 vector space. Those embeddings are then compared against specialized routing
 prototypes so that only relevant evidence reaches each downstream agent.
@@ -59,7 +59,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Run the HMA-Net ingestion and AEVR routing pipeline."
+        description="Run the EviRoute ingestion and AEVR routing pipeline."
     )
     parser.add_argument(
         "--input",
@@ -72,4 +72,3 @@ if __name__ == "__main__":
     document_text = _load_text(args.input)
     results = run_pipeline(document_text)
     print(json.dumps(results, indent=2))
-

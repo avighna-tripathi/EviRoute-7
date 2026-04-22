@@ -1,4 +1,4 @@
-"""Data ingestion and embedding pipeline for HMA-Net.
+"""Data ingestion and embedding pipeline for EviRoute.
 
 This module provides a document processing function that:
 1. Splits input text into approximately 4,000-token chunks.
@@ -82,4 +82,3 @@ def process_document(text: str) -> list[dict[str, Any]]:
         }
         for chunk_id, chunk_text in enumerate(chunks)
     ]
-

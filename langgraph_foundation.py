@@ -1,4 +1,4 @@
-"""LangGraph foundation and standard worker agents for HMA-Net."""
+"""LangGraph foundation and standard worker agents for EviRoute."""
 
 from __future__ import annotations
 import json
@@ -41,7 +41,7 @@ def merge_agent_responses(
 
 
 class GraphState(TypedDict):
-    """State shared across the HMA-Net LangGraph workflow."""
+    """State shared across the EviRoute LangGraph workflow."""
 
     original_query: str
     routed_chunks: dict[str, list[dict[str, Any]]]
@@ -171,7 +171,7 @@ def _build_mock_llm_runnable() -> RunnableLambda:
             return AIMessage(content=_mock_prior_response(prompt_text))
         if "Return exactly one JSON object with this shape" in prompt_text:
             return AIMessage(content=_mock_worker_response(prompt_text))
-        if "You are the Executive Agent for HMA-Net." in prompt_text:
+        if "You are the Executive Agent for EviRoute." in prompt_text:
             return AIMessage(content=_mock_executive_response(prompt_text))
 
         return AIMessage(content="{}")
@@ -186,7 +186,7 @@ def build_mock_llm(
     temperature: float = 0.0,
 ) -> Any:
     """Create a real or fallback LLM client depending on the runtime environment."""
-    llm_mode = (os.getenv("HMA_LLM_MODE") or "").strip().lower()
+    llm_mode = (os.getenv("EVIROUTE_LLM_MODE") or "").strip().lower()
     if llm_mode == "mock":
         return _build_mock_llm_runnable()
     if not llm_mode and _is_kaggle_environment():
@@ -480,7 +480,7 @@ def executive_node(
             (
                 "system",
                 (
-                    "You are the Executive Agent for HMA-Net. "
+                    "You are the Executive Agent for EviRoute. "
                     "Synthesize a coherent final answer using the provided posterior ranking "
                     "and resolved facts. Stay faithful to the top posterior candidate while "
                     "briefly reflecting uncertainty where appropriate."
@@ -573,7 +573,7 @@ def create_worker_node(
                 "system",
                 (
                     f"{system_prompt}\n"
-                    "You are the {agent_name} worker in HMA-Net. "
+                    "You are the {agent_name} worker in EviRoute. "
                     "Read the provided evidence carefully and answer using only the "
                     "required JSON schema.\n"
                     'Return exactly one JSON object with this shape: '

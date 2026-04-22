@@ -1,4 +1,4 @@
-"""Assembled LangGraph workflow for HMA-Net."""
+"""Assembled LangGraph workflow for EviRoute."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any
 from langgraph.graph import END, START, StateGraph
 
 from aevr import AEVR
-from hma_ingestion import process_document
+from eviroute_ingestion import process_document
 from langgraph_foundation import (
     CODE_NODE,
     FACT_NODE,
@@ -77,8 +77,8 @@ def build_initial_state(document_text: str, query: str) -> GraphState:
     }
 
 
-def build_hma_graph():
-    """Build and compile the HMA-Net LangGraph workflow."""
+def build_eviroute_graph():
+    """Build and compile the EviRoute LangGraph workflow."""
     builder = StateGraph(GraphState)
 
     builder.add_node("aevr_routing_node", aevr_routing_node)
@@ -103,12 +103,12 @@ def build_hma_graph():
     return builder.compile()
 
 
-graph = build_hma_graph()
+graph = build_eviroute_graph()
 
 
 if __name__ == "__main__":
     mock_text = """
-    HMA-Net ingests long technical documents and slices them into bounded chunks.
+    EviRoute ingests long technical documents and slices them into bounded chunks.
     The Math specialist evaluates quantitative claims and formula-heavy passages.
     The Logic specialist inspects consistency, contradictions, and deductive flow.
     The Fact specialist extracts grounded statements from source evidence.
@@ -120,7 +120,7 @@ if __name__ == "__main__":
     The system resolves these contradictions through a Memory agent that weighs
     claims by calibrated reliability before the Executive agent produces an answer.
     """.strip()
-    mock_query = "How does HMA-Net resolve conflicting evidence during routing and synthesis?"
+    mock_query = "How does EviRoute resolve conflicting evidence during routing and synthesis?"
 
     initial_state = build_initial_state(mock_text, mock_query)
 

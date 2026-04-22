@@ -1,12 +1,12 @@
-"""Self-contained execution harness for the HMA-Net LangGraph workflow."""
+"""Self-contained execution harness for the EviRoute LangGraph workflow."""
 
 from __future__ import annotations
 
-from hma_graph import build_initial_state, graph
+from eviroute_graph import build_initial_state, graph
 
 
 MOCK_DOCUMENT = """
-HMA-Net is a hierarchical multi-agent system for long-context reasoning across very
+EviRoute is a hierarchical multi-agent system for long-context reasoning across very
 large technical documents. The architecture first splits a source document into bounded
 chunks, embeds each chunk, and routes the chunks to specialized workers.
 
@@ -28,14 +28,14 @@ design.
 """.strip()
 
 SAMPLE_QUERY = (
-    "How does HMA-Net handle contradictions and produce the final answer?"
+    "How does EviRoute handle contradictions and produce the final answer?"
 )
 
 
 def main() -> None:
     initial_state = build_initial_state(MOCK_DOCUMENT, SAMPLE_QUERY)
 
-    print("=== HMA-Net Test Run ===")
+    print("=== EviRoute Test Run ===")
     print(f"Query: {SAMPLE_QUERY}")
     print("\n=== Streaming State Updates ===")
 
@@ -98,4 +98,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
