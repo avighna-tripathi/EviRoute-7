@@ -5,7 +5,7 @@
 ![Architecture](https://img.shields.io/badge/Architecture-Hierarchical%20Multi-Agent-orange)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-**HEMA-NET-AI** is a research-oriented Python project by **Avighna Tripathi** that explores long-context reasoning through a **Hierarchical Multi-Agent Network** built on top of **LangGraph**. The system is designed for scenarios where standard single-agent LLM inference degrades over extremely long inputs, particularly in the regime of **100k-token context reasoning**.
+**HEMA-NET-AI** is a research-oriented Python project  that explores long-context reasoning through a **Hierarchical Multi-Agent Network** built on top of **LangGraph**. The system is designed for scenarios where standard single-agent LLM inference degrades over extremely long inputs, particularly in the regime of **100k-token context reasoning**.
 
 ## Abstract
 
