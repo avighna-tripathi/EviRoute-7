@@ -1,0 +1,62 @@
+project:
+  name: eviroute-7
+  architecture_version: "0.1"
+
+execution:
+  mode: local  # local or kaggle
+  selective_execution: true
+  specialist_roles:
+    - math
+    - logic
+    - fact
+    - code
+    - summary
+    - memory
+    - critic
+  executive_role: executive
+
+ingestion:
+  supported_types: [pdf, docx, txt]
+  chunk_size_tokens: 512
+  chunk_overlap_tokens: 64
+  preserve_page_metadata: true
+  preserve_offsets: true
+
+embeddings:
+  model_name: BAAI/bge-m3
+  normalize: true
+  index: faiss
+
+routing:
+  method: adaptive_percentile
+  percentile: 75
+  minimum_threshold: null  # Set per embedding model and evaluation set.
+  fallback_top_k: 1
+  multi_label: true
+
+memory:
+  method: dawid_skene_style
+  retain_conflicts: true
+  minimum_truth_probability: null  # Tune during evaluation.
+
+critic:
+  enabled: true
+  require_evidence_for_claims: true
+  correction_loop: false  # Enable after the first stable implementation.
+
+aggregation:
+  method: bayesian_reliability_fusion
+  bne_solver_enabled: false
+  normalize_posterior: true
+
+models:
+  provider: local
+  language_model_name: null  # Selected separately for local and Kaggle runs.
+  quantization: null
+  max_new_tokens: 512
+
+evaluation:
+  record_latency: true
+  record_token_usage: true
+  record_evidence_metrics: true
+  record_failure_cases: true

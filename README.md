@@ -1,14 +1,23 @@
 # EviRoute-7
 
-A fresh research implementation of the EviRoute-7 architecture for evidence-routed long-context reasoning.
+A research implementation of evidence-routed long-context reasoning.
 
-## Planned architecture
+The repository is being rebuilt from a clean baseline. Step 1 freezes the architecture, data contracts and experiment configuration before implementation begins.
 
-1. Document ingestion, chunking and source provenance
-2. Adaptive Evidence-Aware Vector Routing (AEVR)
-3. Bounded specialist roles for Math, Logic, Fact, Code, Summary, Memory and Critic
-4. Conflict resolution and reliability estimation in Memory
-5. Reliability-aware Executive aggregation
-6. Reproducible evaluation on long-context and evidence-sensitive tasks
+## Current architecture
 
-The GPU implementation will run through a Kaggle notebook. Lightweight local tests will cover data contracts, routing logic and aggregation behaviour.
+```text
+Ingestion → chunking → embeddings → AEVR routing
+→ seven specialist roles → Memory → Critic
+→ Executive aggregation → cited answer and trace
+```
+
+The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory and Critic. The Executive Agent is a separate final aggregation stage.
+
+## Repository guide
+
+- [`docs/architecture.md`](docs/architecture.md): system design, formulas and research boundary.
+- [`docs/data-contracts.md`](docs/data-contracts.md): records exchanged between pipeline stages.
+- [`configs/base.yaml`](configs/base.yaml): initial local and Kaggle configuration.
+
+Local mode will cover CPU-safe mocks and integration tests. Kaggle mode will run the real GPU models and benchmark experiments. The core implementation does not require a Google AI or ChatGPT API key.
