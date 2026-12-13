@@ -172,7 +172,46 @@ class TransformersClaimGenerator:
             repaired = self.backend.generate(repair_messages,
                                              max_new_tokens=self.max_new_tokens,
                                              max_input_tokens=self.max_input_tokens)
-            return validate(repaired)
+            try:
+                return validate(repaired)
+            except ValueError as repair_error:
+                # Small chat models may answer reliably in prose while failing
+                # the JSON contract. This fallback accepts only a verbatim
+                # excerpt, so provenance is assigned deterministically.
+                plain_prompt = (
+                    f"You are the {request.role.value} worker. {request.instruction} "
+                    "Answer the question using only the evidence. Write one "
+                    "short declarative sentence. If the evidence does not "
+                    "answer, write INSUFFICIENT_EVIDENCE. "
+                    f"Question: {request.query} Evidence: " +
+                    " ".join(chunk.text for chunk in request.chunks)
+                )
+                plain = self.backend.generate(
+                    [{"role": "user", "content": plain_prompt}],
+                    max_new_tokens=min(self.max_new_tokens, 128),
+                    max_input_tokens=self.max_input_tokens,
+                ).strip().strip("\"'")
+                if plain == "INSUFFICIENT_EVIDENCE":
+                    return GeneratedClaim(
+                        claim="Insufficient evidence to answer the question.",
+                        evidence=[], confidence=0,
+                        uncertainty="Plain-text specialist found no supported answer.",
+                        status="unsupported",
+                    )
+                if plain.strip().rstrip("?.!").casefold() != request.query.strip().rstrip("?.!").casefold():
+                    for chunk in request.chunks:
+                        offset = chunk.text.find(plain)
+                        if offset >= 0:
+                            return GeneratedClaim(
+                                claim=plain,
+                                evidence=[EvidenceRef(chunk_id=chunk.chunk_id, quote=chunk.text[offset:offset + len(plain)])],
+                                confidence=0.5,
+                                uncertainty="Extractive plain-text fallback used after invalid structured output.",
+                                status="supported",
+                            )
+                raise ValueError(
+                    "language model did not return valid JSON or an extractive fallback"
+                ) from repair_error
 
 
 class TransformersSupportVerifier:

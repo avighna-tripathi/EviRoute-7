@@ -93,6 +93,24 @@ def test_generator_retries_a_claim_that_only_repeats_the_question() -> None:
     assert len(backend.calls) == 2
 
 
+def test_generator_uses_only_an_extractively_supported_plain_fallback() -> None:
+    echoed = json.dumps({"claim": "What does it say?", "evidence": [
+        {"chunk_id": "c1", "quote": "Example evidence"}],
+        "confidence": .7, "status": "supported"})
+    backend = SequenceBackend([echoed, echoed, "Example evidence"])
+    claim = SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(backend)).run(
+        "What does it say?", [chunk()])
+    assert claim.claim == "Example evidence"
+    assert claim.evidence[0].quote == "Example evidence"
+    assert claim.confidence == .5
+    assert len(backend.calls) == 3
+
+    backend = SequenceBackend([echoed, echoed, "Invented answer"])
+    with pytest.raises(ValueError, match="extractive fallback"):
+        SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(backend)).run(
+            "What does it say?", [chunk()])
+
+
 def test_support_verifier_uses_same_backend_contract() -> None:
     backend = FixedBackend('{"verdict":"supported"}')
     verifier = TransformersSupportVerifier(backend)
