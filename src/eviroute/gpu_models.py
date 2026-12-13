@@ -7,6 +7,7 @@ all five routed evidence roles; the seven logical prompts remain separate.
 from __future__ import annotations
 
 import json
+import re
 from typing import Protocol, Sequence
 
 from eviroute.agents import AgentRequest, GeneratedClaim
@@ -199,14 +200,18 @@ class TransformersClaimGenerator:
                         status="unsupported",
                     )
                 if plain.strip().rstrip("?.!").casefold() != request.query.strip().rstrip("?.!").casefold():
+                    answer_words = set(re.findall(r"\w+", plain.casefold()))
                     for chunk in request.chunks:
-                        offset = chunk.text.find(plain)
-                        if offset >= 0:
+                        for sentence in re.split(r"(?<=[.!?])\s+", chunk.text):
+                            quote = sentence.strip()
+                            source_words = set(re.findall(r"\w+", quote.casefold()))
+                            if not answer_words or not answer_words <= source_words:
+                                continue
                             return GeneratedClaim(
                                 claim=plain,
-                                evidence=[EvidenceRef(chunk_id=chunk.chunk_id, quote=chunk.text[offset:offset + len(plain)])],
+                                evidence=[EvidenceRef(chunk_id=chunk.chunk_id, quote=quote)],
                                 confidence=0.5,
-                                uncertainty="Extractive plain-text fallback used after invalid structured output.",
+                                uncertainty="Word-aligned plain-text fallback used after invalid structured output; semantic support requires Critic review.",
                                 status="supported",
                             )
                 raise ValueError(

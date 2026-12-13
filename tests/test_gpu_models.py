@@ -111,6 +111,20 @@ def test_generator_uses_only_an_extractively_supported_plain_fallback() -> None:
             "What does it say?", [chunk()])
 
 
+def test_plain_fallback_cites_exact_source_sentence_for_word_order_change() -> None:
+    source = EvidenceChunk(chunk_id="c2", document_id="d1", start_offset=0,
+                           end_offset=95,
+                           text="The measured latency was 12 ms. Blue is unrelated.")
+    echoed = json.dumps({"claim": "What latency was measured?", "evidence": [
+        {"chunk_id": "c2", "quote": "The measured latency was 12 ms."}],
+        "confidence": .9, "status": "supported"})
+    backend = SequenceBackend([echoed, echoed, "The latency measured was 12 ms."])
+    claim = SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(backend)).run(
+        "What latency was measured?", [source])
+    assert claim.claim == "The latency measured was 12 ms."
+    assert claim.evidence[0].quote == "The measured latency was 12 ms."
+
+
 def test_support_verifier_uses_same_backend_contract() -> None:
     backend = FixedBackend('{"verdict":"supported"}')
     verifier = TransformersSupportVerifier(backend)
