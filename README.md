@@ -2,7 +2,7 @@
 
 A research implementation of evidence-routed long-context reasoning.
 
-The repository is being rebuilt from a clean baseline. Step 1 freezes the architecture, data contracts and experiment configuration before implementation begins.
+The repository is being rebuilt from a clean baseline. Ingestion, adaptive routing and the structured specialist interface are implemented; later stages are being added step by step.
 
 ## Current architecture
 
@@ -24,6 +24,8 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/ingestion.md`](docs/ingestion.md): extraction, tokenization and provenance details.
 - [`src/eviroute/routing.py`](src/eviroute/routing.py): cosine embedding scores, adaptive threshold and role selection.
 - [`docs/routing.md`](docs/routing.md): routing behaviour and current research limits.
+- [`src/eviroute/agents.py`](src/eviroute/agents.py): seven role prompts, a shared generator interface and selective worker execution.
+- [`docs/agents.md`](docs/agents.md): specialist outputs and the mock/model boundary.
 - [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
 - [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
 - [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.

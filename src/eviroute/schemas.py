@@ -124,19 +124,24 @@ class RoutingDecision(Record):
 class EvidenceRef(Record):
     chunk_id: Identifier
     quote: Identifier
+    document_id: Identifier | None = None
+    page_number: int | None = Field(default=None, ge=1)
 
 
 class SpecialistClaim(Record):
     claim_id: Identifier
-    agent_role: WorkerRole
+    agent_role: AgentRole
     claim: Identifier
     evidence: list[EvidenceRef] = Field(default_factory=list)
     confidence: Probability
+    uncertainty: str | None = None
     contradictions: list[Identifier] = Field(default_factory=list)
     status: ClaimStatus
 
     @model_validator(mode="after")
     def consistent_support(self) -> SpecialistClaim:
+        if self.agent_role == AgentRole.EXECUTIVE:
+            raise ValueError("the executive produces final answers, not specialist claims")
         if self.status == ClaimStatus.SUPPORTED and not self.evidence:
             raise ValueError("supported claims require evidence")
         if self.status == ClaimStatus.UNSUPPORTED and self.evidence:
@@ -279,6 +284,10 @@ class RunRecord(Record):
             if any(ref.chunk_id not in chunks or ref.quote not in chunks[ref.chunk_id].text
                    for ref in claim.evidence):
                 raise ValueError("claim evidence must quote a run chunk")
+            if any(ref.document_id is not None and ref.document_id != chunks[ref.chunk_id].document_id
+                   or ref.page_number is not None and ref.page_number != chunks[ref.chunk_id].page_number
+                   for ref in claim.evidence):
+                raise ValueError("claim evidence source metadata must match its chunk")
             if any(claim_id not in claims for claim_id in claim.contradictions):
                 raise ValueError("contradictions must reference run claims")
         for memory in self.memories:

@@ -63,16 +63,19 @@ The router must record the score, threshold, selection decision, selected roles 
   "evidence": [
     {
       "chunk_id": "doc-001-chunk-0001",
+      "document_id": "doc-001",
+      "page_number": 2,
       "quote": "..."
     }
   ],
   "confidence": 0.82,
+  "uncertainty": "...",
   "contradictions": [],
   "status": "supported"
 }
 ```
 
-Agents must cite the chunks used for a claim. A claim without evidence is allowed for diagnostics but must be marked unsupported.
+Agents must cite the chunks used for a claim. Source document and page identifiers may be supplied on each citation and must match the cited chunk. A claim without evidence is allowed for diagnostics but must be marked unsupported. `uncertainty` is optional for model outputs and explicit for the local mock.
 
 ## Memory record
 
