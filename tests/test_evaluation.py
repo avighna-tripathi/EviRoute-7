@@ -33,6 +33,9 @@ def test_local_evaluation_saves_run_and_scores_grounded_evidence(tmp_path: Path)
     assert score_run(cases[0], run) == saved_report.scores[0]
     with pytest.raises(FileExistsError, match="already exists"):
         run_evaluation(cases, tmp_path, tmp_path / "results", allow_local_smoke=True)
+    source.write_text("Example evidence changed", encoding="utf-8")
+    changed = run_evaluation(cases, tmp_path, tmp_path / "changed", allow_local_smoke=True)
+    assert changed.dataset_fingerprint != report.dataset_fingerprint
 
 
 def test_unanswerable_case_requires_explicit_abstention(tmp_path: Path) -> None:

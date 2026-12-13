@@ -194,6 +194,17 @@ def _summary(scores: Sequence[CaseScore]) -> dict[str, float | int | None]:
     }
 
 
+def _dataset_fingerprint(cases: Sequence[EvaluationCase], root: Path) -> str:
+    digest = sha256()
+    for case in cases:
+        digest.update(case.model_dump_json().encode("utf-8"))
+        for relative_path in case.documents:
+            source = root / relative_path
+            digest.update(relative_path.encode("utf-8"))
+            digest.update(sha256(source.read_bytes()).digest() if source.is_file() else b"MISSING")
+    return digest.hexdigest()
+
+
 def run_evaluation(
     cases: Sequence[EvaluationCase], dataset_root: str | Path, output_dir: str | Path,
     *, config: PipelineConfig = PipelineConfig(), embedder: Embedder | None = None,
@@ -238,7 +249,7 @@ def run_evaluation(
         scores.append(score)
     report = EvaluationReport(
         dataset=str(root),
-        dataset_fingerprint=sha256("\n".join(case.model_dump_json() for case in cases).encode("utf-8")).hexdigest(),
+        dataset_fingerprint=_dataset_fingerprint(cases, root),
         generated_at=datetime.now(timezone.utc), diagnostic_only=diagnostic,
         config_snapshot=snapshot, scores=scores, summary=_summary(scores),
     )

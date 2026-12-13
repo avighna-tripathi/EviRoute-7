@@ -35,6 +35,8 @@ routing:
   multi_label: true
   max_roles_per_chunk: 2
   role_similarity_floor: 0.25
+  fixed_top_k: 3  # Used only by the fixed-top-k comparison.
+  baseline_role: summary  # Used only by the full-context comparison.
 
 memory:
   method: dawid_skene_style

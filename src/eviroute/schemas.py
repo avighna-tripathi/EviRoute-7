@@ -56,6 +56,8 @@ class ClaimStatus(str, Enum):
 class RouteReason(str, Enum):
     ABOVE_PERCENTILE_THRESHOLD = "above_percentile_threshold"
     TOP_K_FALLBACK = "top_k_fallback"
+    FIXED_TOP_K = "fixed_top_k"
+    FULL_CONTEXT = "full_context"
     BELOW_THRESHOLD = "below_threshold"
 
 

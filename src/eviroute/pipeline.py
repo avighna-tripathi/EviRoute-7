@@ -18,7 +18,7 @@ from eviroute.critic import CriticConfig, ExactQuoteVerifier, SupportVerifier, r
 from eviroute.executive import ExecutiveConfig, aggregate_answer
 from eviroute.ingestion import IngestedDocument, ingest_document
 from eviroute.memory import MemoryConfig, build_memory
-from eviroute.routing import Embedder, RouterConfig, route_evidence
+from eviroute.routing import Embedder, RouterConfig, route_with_method
 from eviroute.schemas import ExecutionTrace, RunRecord, TraceEvent
 
 
@@ -174,7 +174,7 @@ def run_pipeline(
     documents = [item.document for item in ingested]
     chunks = [chunk for item in ingested for chunk in item.chunks]
     routing = _stage(trace, "routing", [chunk.chunk_id for chunk in chunks],
-                     lambda: route_evidence(query, chunks, embedder, config.routing),
+                     lambda: route_with_method(query, chunks, embedder, config.routing),
                      lambda result: result.selected_chunk_ids)
     claims = _stage(trace, "specialists", list(routing.selected_chunk_ids),
                     lambda: run_routed_workers(query, chunks, routing, generator),

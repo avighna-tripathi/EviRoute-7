@@ -36,6 +36,8 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/pipeline.md`](docs/pipeline.md): end-to-end local run and failure trace behaviour.
 - [`src/eviroute/evaluation.py`](src/eviroute/evaluation.py): JSONL evaluation cases, answer and evidence metrics, saved reports.
 - [`docs/evaluation.md`](docs/evaluation.md): case format, metric definitions and diagnostic boundaries.
+- [`src/eviroute/comparison.py`](src/eviroute/comparison.py): paired adaptive, fixed-top-k and full-context comparisons.
+- [`docs/comparison.md`](docs/comparison.md): baseline definitions and fair comparison limits.
 - [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
 - [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
 - [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.
@@ -63,3 +65,9 @@ python -m eviroute.evaluation --dataset examples/evaluation/cases.jsonl --output
 ```
 
 Its scores are marked `diagnostic_only`; they are not research results.
+
+Compare the proposed router with two local baselines:
+
+```bash
+python -m eviroute.comparison --dataset examples/evaluation/cases.jsonl --output-dir reports/compare-smoke --chunk-size-tokens 8 --chunk-overlap-tokens 0 --fixed-top-k 2 --minimum-threshold 0.01 --allow-local-smoke
+```

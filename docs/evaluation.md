@@ -12,7 +12,7 @@ Run the included synthetic case:
 python -m eviroute.evaluation --dataset examples/evaluation/cases.jsonl --output-dir reports/local-smoke --allow-local-smoke
 ```
 
-The command saves a validated `case_id.run.json` for each completed case, a `case_id.failed-trace.json` for each pipeline failure, and `report.json`. It refuses to overwrite an existing report; use a new output directory for a new experiment. The report records a fingerprint of the case records, the pipeline configuration snapshot, individual scores and aggregate means. Failures count as zero for answer metrics and are reported separately. Evidence means include only completed cases with gold evidence; a missing gold label produces `null`, not zero.
+The command saves a validated `case_id.run.json` for each completed case, a `case_id.failed-trace.json` for each pipeline failure, and `report.json`. It refuses to overwrite an existing report; use a new output directory for a new experiment. The report records a fingerprint of the case records and source file bytes, the pipeline configuration snapshot, individual scores and aggregate means. Failures count as zero for answer metrics and are reported separately. Evidence means include only completed cases with gold evidence; a missing gold label produces `null`, not zero.
 
 **Answer metrics:** exact match compares lowercase word tokens after removing inline citation brackets. Token F1 is the best overlap with any accepted reference. An unanswerable case scores one only when `FinalAnswer.abstained` is true.
 

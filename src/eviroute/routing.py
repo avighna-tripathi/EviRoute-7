@@ -52,21 +52,29 @@ class RouterConfig:
     multi_label: bool = True
     max_roles_per_chunk: int = 2
     role_similarity_floor: float = 0.25
+    method: str = "adaptive_percentile"
+    fixed_top_k: int = 3
+    baseline_role: WorkerRole = WorkerRole.SUMMARY
 
     def __post_init__(self) -> None:
+        if self.method not in {"adaptive_percentile", "fixed_top_k", "full_context_single_worker"}:
+            raise ValueError("unsupported routing method")
         if not 0 <= self.percentile <= 100:
             raise ValueError("percentile must be between 0 and 100")
         if self.minimum_threshold is not None and not -1 <= self.minimum_threshold <= 1:
             raise ValueError("minimum_threshold must be a cosine score in [-1, 1]")
-        if self.fallback_top_k < 1 or self.max_roles_per_chunk < 1:
-            raise ValueError("fallback_top_k and max_roles_per_chunk must be positive")
+        if self.fallback_top_k < 1 or self.max_roles_per_chunk < 1 or self.fixed_top_k < 1:
+            raise ValueError("top-k settings and max_roles_per_chunk must be positive")
         if not -1 <= self.role_similarity_floor <= 1:
             raise ValueError("role_similarity_floor must be in [-1, 1]")
 
     @classmethod
     def from_mapping(cls, values: Mapping[str, object]) -> RouterConfig:
         keys = {field for field in cls.__dataclass_fields__}
-        return cls(**{key: values[key] for key in keys if key in values})
+        settings = {key: values[key] for key in keys if key in values}
+        if "baseline_role" in settings:
+            settings["baseline_role"] = WorkerRole(settings["baseline_role"])
+        return cls(**settings)
 
 
 @dataclass(frozen=True)
@@ -106,6 +114,8 @@ def route_evidence(
     order; all scores and decisions remain inspectable.
     """
 
+    if config.method != "adaptive_percentile":
+        raise ValueError("route_evidence requires adaptive_percentile configuration")
     if not query.strip():
         raise ValueError("query must not be empty")
     if not chunks:
@@ -133,13 +143,7 @@ def route_evidence(
         role_scores: dict[WorkerRole, float] = {}
         chosen_roles: list[WorkerRole] = []
         if chosen:
-            affinities = np.clip(role_vectors @ vectors[index + 1], -1, 1)
-            role_scores = {role: float(affinities[position]) for position, role in enumerate(roles)}
-            ranked_roles = sorted(roles, key=lambda role: (-role_scores[role], roles.index(role)))
-            capacity = config.max_roles_per_chunk if config.multi_label else 1
-            chosen_roles = [role for role in ranked_roles if role_scores[role] >= config.role_similarity_floor][:capacity]
-            if not chosen_roles:
-                chosen_roles = ranked_roles[:1]
+            role_scores, chosen_roles = _choose_roles(vectors[index + 1], role_vectors, roles, config)
         reason = (RouteReason.TOP_K_FALLBACK if index in fallback else
                   RouteReason.ABOVE_PERCENTILE_THRESHOLD if chosen else RouteReason.BELOW_THRESHOLD)
         decisions.append(RoutingDecision(
@@ -153,3 +157,78 @@ def route_evidence(
         ))
     return RoutingResult(adaptive_threshold=threshold, decisions=tuple(decisions),
                          selection_rate=len(selected) / len(chunks))
+
+
+def _choose_roles(
+    chunk_vector: np.ndarray, role_vectors: np.ndarray,
+    roles: tuple[WorkerRole, ...], config: RouterConfig,
+) -> tuple[dict[WorkerRole, float], list[WorkerRole]]:
+    affinities = np.clip(role_vectors @ chunk_vector, -1, 1)
+    scores = {role: float(affinities[index]) for index, role in enumerate(roles)}
+    ranked = sorted(roles, key=lambda role: (-scores[role], roles.index(role)))
+    capacity = config.max_roles_per_chunk if config.multi_label else 1
+    chosen = [role for role in ranked if scores[role] >= config.role_similarity_floor][:capacity]
+    return scores, chosen or ranked[:1]
+
+
+def route_fixed_top_k(
+    query: str, chunks: Sequence[EvidenceChunk], embedder: Embedder,
+    config: RouterConfig, role_descriptions: Mapping[WorkerRole, str] = ROLE_DESCRIPTIONS,
+) -> RoutingResult:
+    """Select a fixed number of best chunks with the adaptive router's role rule."""
+
+    if config.method != "fixed_top_k":
+        raise ValueError("route_fixed_top_k requires fixed_top_k configuration")
+    if not query.strip() or not chunks or not role_descriptions:
+        raise ValueError("query, chunks, and role descriptions are required")
+    if len({chunk.chunk_id for chunk in chunks}) != len(chunks):
+        raise ValueError("chunk IDs must be unique")
+    roles = tuple(role_descriptions)
+    inputs = [query, *(chunk.text for chunk in chunks), *(role_descriptions[role] for role in roles)]
+    vectors = _unit_rows(embedder.embed(inputs), len(inputs), "embeddings")
+    scores = np.clip(vectors[1:1 + len(chunks)] @ vectors[0], -1, 1)
+    ranked = sorted(range(len(chunks)), key=lambda index: (-scores[index], index))
+    selected = set(ranked[:config.fixed_top_k])
+    threshold = float(scores[ranked[min(config.fixed_top_k, len(chunks)) - 1]])
+    role_vectors = vectors[1 + len(chunks):]
+    decisions = []
+    for index, chunk in enumerate(chunks):
+        chosen = index in selected
+        role_scores, chosen_roles = (_choose_roles(vectors[index + 1], role_vectors, roles, config)
+                                     if chosen else ({}, []))
+        decisions.append(RoutingDecision(
+            chunk_id=chunk.chunk_id, affinity=float(scores[index]), adaptive_threshold=threshold,
+            selected=chosen, roles=chosen_roles, role_affinities=role_scores,
+            route_reason=RouteReason.FIXED_TOP_K if chosen else RouteReason.BELOW_THRESHOLD,
+        ))
+    return RoutingResult(adaptive_threshold=threshold, decisions=tuple(decisions),
+                         selection_rate=len(selected) / len(chunks))
+
+
+def route_full_context(chunks: Sequence[EvidenceChunk], config: RouterConfig) -> RoutingResult:
+    """Send every chunk to one worker without computing embedding scores."""
+
+    if config.method != "full_context_single_worker":
+        raise ValueError("route_full_context requires full_context_single_worker configuration")
+    if not chunks or len({chunk.chunk_id for chunk in chunks}) != len(chunks):
+        raise ValueError("nonempty, unique chunks are required")
+    decisions = tuple(RoutingDecision(
+        chunk_id=chunk.chunk_id, affinity=0.0, adaptive_threshold=0.0,
+        selected=True, roles=[config.baseline_role], route_reason=RouteReason.FULL_CONTEXT,
+    ) for chunk in chunks)
+    return RoutingResult(adaptive_threshold=0.0, decisions=decisions, selection_rate=1.0)
+
+
+def route_with_method(
+    query: str, chunks: Sequence[EvidenceChunk], embedder: Embedder,
+    config: RouterConfig = RouterConfig(),
+) -> RoutingResult:
+    """Dispatch the proposed router or a documented comparison baseline."""
+
+    if config.method == "adaptive_percentile":
+        return route_evidence(query, chunks, embedder, config)
+    if config.method == "fixed_top_k":
+        return route_fixed_top_k(query, chunks, embedder, config)
+    if not query.strip():
+        raise ValueError("query must not be empty")
+    return route_full_context(chunks, config)
