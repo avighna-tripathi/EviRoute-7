@@ -24,6 +24,16 @@ class FixedBackend:
         return self.response
 
 
+class SequenceBackend(FixedBackend):
+    def __init__(self, responses: list[str]) -> None:
+        super().__init__(responses[0])
+        self.responses = iter(responses)
+
+    def generate(self, messages, *, max_new_tokens, max_input_tokens):
+        self.calls.append((messages, max_new_tokens, max_input_tokens))
+        return next(self.responses)
+
+
 def chunk() -> EvidenceChunk:
     return EvidenceChunk(chunk_id="c1", document_id="d1", page_number=1,
                          start_offset=0, end_offset=16, text="Example evidence")
@@ -52,6 +62,21 @@ def test_invalid_model_output_fails_instead_of_becoming_a_claim() -> None:
     }))
     with pytest.raises(ValueError, match="quote a supplied chunk"):
         SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(bad_quote)).run("Question?", [chunk()])
+
+
+def test_generator_repairs_missing_status_and_list_uncertainty_once() -> None:
+    bad = json.dumps({"claim": "Example evidence", "evidence": [{"chunk_id": "c1",
+                                                           "quote": "Example evidence"}],
+                      "confidence": .7, "uncertainty": []})
+    good = json.dumps({"claim": "Example evidence", "evidence": [{"chunk_id": "c1",
+                                                            "quote": "Example evidence"}],
+                       "confidence": .7, "uncertainty": None, "status": "supported"})
+    backend = SequenceBackend([bad, good])
+    claim = SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(backend)).run(
+        "What does it say?", [chunk()])
+    assert claim.status.value == "supported"
+    assert len(backend.calls) == 2
+    assert "Validation error" in backend.calls[1][0][-1]["content"]
 
 
 def test_support_verifier_uses_same_backend_contract() -> None:
