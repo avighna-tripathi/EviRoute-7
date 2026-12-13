@@ -1,7 +1,0 @@
-langgraph
-langchain-core
-langchain-openai
-langchain-text-splitters
-sentence-transformers
-numpy
-pandas
