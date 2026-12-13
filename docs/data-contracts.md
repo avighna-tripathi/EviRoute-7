@@ -124,6 +124,7 @@ The Critic returns one decision per worker claim. `supported` means that the cur
 ```
 
 The final answer must be traceable back to claims and source chunks. Confidence is a reported estimate, not a guarantee of correctness.
+In the current Executive, confidence is an uncalibrated heuristic fusion score. A final answer with no Critic-approved claims abstains and lists its uncertainty.
 
 ## Execution trace and complete run
 

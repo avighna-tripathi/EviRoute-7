@@ -30,6 +30,8 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/memory.md`](docs/memory.md): Memory assumptions, estimator and limits.
 - [`src/eviroute/critic.py`](src/eviroute/critic.py): conservative claim review and structured repair decisions.
 - [`docs/critic.md`](docs/critic.md): Critic checks and verifier limits.
+- [`src/eviroute/executive.py`](src/eviroute/executive.py): cited answer synthesis and heuristic reliability fusion.
+- [`docs/executive.md`](docs/executive.md): aggregation formula, safeguards and limits.
 - [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
 - [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
 - [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.

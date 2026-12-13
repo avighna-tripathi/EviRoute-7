@@ -301,6 +301,10 @@ class RunRecord(Record):
             raise ValueError("critic results must reference run claims")
         if any(claim_id not in claims for claim_id in self.final_answer.supporting_claim_ids):
             raise ValueError("final answer must reference run claims")
+        critic_by_claim = {result.claim_id: result for result in self.critic_results}
+        if any(claim_id in critic_by_claim and critic_by_claim[claim_id].recommended_action != CriticAction.KEEP
+               for claim_id in self.final_answer.supporting_claim_ids):
+            raise ValueError("final answer cannot cite a claim rejected or held by Critic")
         if any(chunk_id not in chunks for chunk_id in self.final_answer.supporting_chunk_ids):
             raise ValueError("final answer must reference run chunks")
         cited_by_claims = {

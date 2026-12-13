@@ -54,6 +54,10 @@ critic:
 
 aggregation:
   method: bayesian_reliability_fusion
+  prior_probability: 0.5  # Placeholder prior, not inferred from the document.
+  default_role_reliability: 0.7  # Used only when Memory has no estimate for a role.
+  minimum_posterior: 0.5
+  max_claim_groups: 3
   bne_solver_enabled: false
   normalize_posterior: true
 

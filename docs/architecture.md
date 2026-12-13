@@ -58,13 +58,13 @@ Memory groups equivalent claims, retains their evidence links, records contradic
 
 ### Executive aggregation
 
-The initial Executive method is reliability-aware Bayesian fusion:
+The implemented Executive uses a heuristic reliability-aware Bayesian fusion score:
 
 \[
 P(y\mid x,A_1,\ldots,A_7) \propto P(y\mid x)\prod_{j=1}^{7}P(A_j\mid y,\sigma_j)
 \]
 
-This combines the document prior, agent responses and calibrated reliability signals. A complete Bayesian Nash Equilibrium solver is outside the first implementation and remains a clearly labelled research extension until it is implemented and tested.
+The code currently uses a configurable placeholder prior and uncalibrated Memory reliability estimates. It discounts workers that cite the same chunk. It does not estimate a document-specific prior or implement the full likelihood model in the equation; those require calibration and evaluation. A complete Bayesian Nash Equilibrium solver remains a clearly labelled research extension.
 
 ## Execution modes
 
