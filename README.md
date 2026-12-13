@@ -20,6 +20,8 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/data-contracts.md`](docs/data-contracts.md): records exchanged between pipeline stages.
 - [`configs/base.yaml`](configs/base.yaml): initial local and Kaggle configuration.
 - [`src/eviroute/schemas.py`](src/eviroute/schemas.py): validated records shared by pipeline stages.
+- [`src/eviroute/ingestion.py`](src/eviroute/ingestion.py): PDF, DOCX and TXT extraction with traceable chunks.
+- [`docs/ingestion.md`](docs/ingestion.md): extraction, tokenization and provenance details.
 - [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
 - [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
 - [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.
