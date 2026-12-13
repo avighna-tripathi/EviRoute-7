@@ -111,7 +111,9 @@ def _snapshot(config: PipelineConfig, embedder: Embedder, generator: ClaimGenera
         "critic": asdict(config.critic),
         "aggregation": asdict(config.aggregation),
         "embedder": type(embedder).__name__,
+        "embedding_model": getattr(embedder, "model_name", None),
         "claim_generator": type(generator).__name__,
+        "language_model": getattr(getattr(generator, "backend", None), "model_name", None),
         "support_verifier": type(verifier).__name__,
     }
 

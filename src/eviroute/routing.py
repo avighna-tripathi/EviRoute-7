@@ -27,9 +27,13 @@ class Embedder(Protocol):
 class BgeM3Embedder:
     """Loads the public BGE-M3 model only when real inference is requested."""
 
-    def __init__(self, model_name: str = "BAAI/bge-m3", device: str | None = None) -> None:
+    def __init__(self, model_name: str = "BAAI/bge-m3", device: str | None = None,
+                 batch_size: int = 8) -> None:
+        if batch_size < 1:
+            raise ValueError("embedding batch_size must be positive")
         self.model_name = model_name
         self.device = device
+        self.batch_size = batch_size
         self._model = None
 
     def embed(self, texts: Sequence[str]) -> np.ndarray:
@@ -41,7 +45,9 @@ class BgeM3Embedder:
             except ImportError as exc:
                 raise RuntimeError("BGE-M3 requires sentence-transformers (Kaggle dependencies)") from exc
             self._model = SentenceTransformer(self.model_name, device=self.device)
-        return np.asarray(self._model.encode(list(texts), convert_to_numpy=True), dtype=np.float32)
+        return np.asarray(self._model.encode(list(texts), convert_to_numpy=True,
+                                             batch_size=self.batch_size,
+                                             show_progress_bar=False), dtype=np.float32)
 
 
 @dataclass(frozen=True)

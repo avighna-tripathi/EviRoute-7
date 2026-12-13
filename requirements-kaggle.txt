@@ -1,6 +1,4 @@
 -e .[ingestion]
 accelerate>=0.34,<2
-bitsandbytes>=0.43,<1
-faiss-cpu>=1.8,<2
 sentence-transformers>=3,<6
-transformers>=4.45,<6
+transformers>=4.45,<5

@@ -1,0 +1,21 @@
+execution:
+  mode: kaggle
+
+ingestion:
+  chunk_size_tokens: 256
+  chunk_overlap_tokens: 32
+
+routing:
+  method: adaptive_percentile
+  percentile: 75
+  minimum_threshold: null
+  fallback_top_k: 1
+  max_roles_per_chunk: 2
+
+models:
+  embedding_model_name: BAAI/bge-m3
+  language_model_name: Qwen/Qwen2.5-1.5B-Instruct
+  embedding_batch_size: 8
+  max_input_tokens: 4096
+  max_new_tokens: 384
+  local_files_only: false

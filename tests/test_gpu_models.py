@@ -1,0 +1,101 @@
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from eviroute.agents import SpecialistAgent
+from eviroute.gpu_models import (
+    TransformersChatBackend, TransformersClaimGenerator, TransformersSupportVerifier,
+)
+from eviroute.schemas import AgentRole, EvidenceChunk
+from eviroute.pipeline import LexicalHashEmbedder, PipelineConfig, run_pipeline
+
+
+class FixedBackend:
+    model_name = "fake-chat-model"
+
+    def __init__(self, response: str) -> None:
+        self.response = response
+        self.calls = []
+
+    def generate(self, messages, *, max_new_tokens, max_input_tokens):
+        self.calls.append((messages, max_new_tokens, max_input_tokens))
+        return self.response
+
+
+def chunk() -> EvidenceChunk:
+    return EvidenceChunk(chunk_id="c1", document_id="d1", page_number=1,
+                         start_offset=0, end_offset=16, text="Example evidence")
+
+
+def test_shared_backend_returns_a_validated_role_claim() -> None:
+    backend = FixedBackend(json.dumps({
+        "claim": "Example evidence", "evidence": [{"chunk_id": "c1", "quote": "Example evidence"}],
+        "confidence": .7, "uncertainty": None, "contradictions": [], "status": "supported",
+    }))
+    generator = TransformersClaimGenerator(backend, max_input_tokens=1000)
+    claim = SpecialistAgent(AgentRole.FACT, generator).run("What does it say?", [chunk()])
+    assert claim.evidence[0].chunk_id == "c1"
+    assert claim.agent_role == AgentRole.FACT
+    assert "Role: fact" in backend.calls[0][0][1]["content"]
+    assert "Example evidence" in backend.calls[0][0][1]["content"]
+
+
+def test_invalid_model_output_fails_instead_of_becoming_a_claim() -> None:
+    generator = TransformersClaimGenerator(FixedBackend("this is not JSON"))
+    with pytest.raises(ValueError, match="valid JSON"):
+        SpecialistAgent(AgentRole.FACT, generator).run("Question?", [chunk()])
+    bad_quote = FixedBackend(json.dumps({
+        "claim": "Unsupported", "evidence": [{"chunk_id": "c1", "quote": "fabricated"}],
+        "confidence": .9, "status": "supported",
+    }))
+    with pytest.raises(ValueError, match="quote a supplied chunk"):
+        SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(bad_quote)).run("Question?", [chunk()])
+
+
+def test_support_verifier_uses_same_backend_contract() -> None:
+    backend = FixedBackend('{"verdict":"supported"}')
+    verifier = TransformersSupportVerifier(backend)
+    claim = SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(FixedBackend(json.dumps({
+        "claim": "Example evidence", "evidence": [{"chunk_id": "c1", "quote": "Example evidence"}],
+        "confidence": .7, "status": "supported",
+    })))).run("Question?", [chunk()])
+    assert verifier.assess(claim, claim.evidence).value == "supported"
+    assert backend.calls[0][1] == 32
+    backend.response = '```json\n{"verdict":"unknown"}\n```'
+    assert verifier.assess(claim, claim.evidence).value == "unknown"
+    backend.response = '{"verdict":"maybe"}'
+    with pytest.raises(ValueError, match="support verdict"):
+        verifier.assess(claim, claim.evidence)
+
+
+def test_backend_is_lazy_without_gpu_download() -> None:
+    backend = TransformersChatBackend()
+    assert backend._model is None
+    assert backend._tokenizer is None
+
+
+def test_kaggle_mode_contracts_run_with_a_fake_backend(tmp_path: Path) -> None:
+    class EchoBackend:
+        model_name = "fake-chat-model"
+
+        def generate(self, messages, *, max_new_tokens, max_input_tokens):
+            if "Check whether" in messages[0]["content"]:
+                return '{"verdict":"supported"}'
+            chunk_id = re.search(r'chunk_id="([^"]+)"', messages[1]["content"]).group(1)
+            return json.dumps({
+                "claim": "Example evidence", "evidence": [{"chunk_id": chunk_id,
+                                                             "quote": "Example evidence"}],
+                "confidence": .7, "status": "supported",
+            })
+
+    source = tmp_path / "source.txt"
+    source.write_text("Example evidence", encoding="utf-8")
+    backend = EchoBackend()
+    run = run_pipeline("What is here?", [source], config=PipelineConfig(mode="kaggle"),
+                       embedder=LexicalHashEmbedder(),
+                       generator=TransformersClaimGenerator(backend),
+                       verifier=TransformersSupportVerifier(backend))
+    assert run.final_answer.supporting_claim_ids
+    assert run.trace.config_snapshot["language_model"] == "fake-chat-model"

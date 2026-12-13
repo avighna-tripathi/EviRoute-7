@@ -2,7 +2,7 @@
 
 A research implementation of evidence-routed long-context reasoning.
 
-The repository is being rebuilt from a clean baseline. A CPU-safe end-to-end pipeline connects ingestion, routing, specialists, Memory, Critic and Executive. The evaluation harness is in place; real GPU model inference and benchmark runs are later stages.
+The repository is being rebuilt from a clean baseline. A CPU-safe end-to-end pipeline connects ingestion, routing, specialists, Memory, Critic and Executive. An evaluation harness and a Kaggle GPU smoke notebook are included; the full benchmark remains a later stage.
 
 ## Current architecture
 
@@ -38,6 +38,9 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/evaluation.md`](docs/evaluation.md): case format, metric definitions and diagnostic boundaries.
 - [`src/eviroute/comparison.py`](src/eviroute/comparison.py): paired adaptive, fixed-top-k and full-context comparisons.
 - [`docs/comparison.md`](docs/comparison.md): baseline definitions and fair comparison limits.
+- [`src/eviroute/gpu_models.py`](src/eviroute/gpu_models.py): shared Transformers model backend and structured claim/verifier adapters.
+- [`notebooks/eviroute_kaggle_smoke.ipynb`](notebooks/eviroute_kaggle_smoke.ipynb): Kaggle GPU smoke run.
+- [`docs/kaggle.md`](docs/kaggle.md): Kaggle setup, model choices and current limits.
 - [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
 - [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
 - [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.
@@ -71,3 +74,5 @@ Compare the proposed router with two local baselines:
 ```bash
 python -m eviroute.comparison --dataset examples/evaluation/cases.jsonl --output-dir reports/compare-smoke --chunk-size-tokens 8 --chunk-overlap-tokens 0 --fixed-top-k 2 --minimum-threshold 0.01 --allow-local-smoke
 ```
+
+For the GPU smoke run, open [`notebooks/eviroute_kaggle_smoke.ipynb`](notebooks/eviroute_kaggle_smoke.ipynb) in Kaggle and follow [`docs/kaggle.md`](docs/kaggle.md).

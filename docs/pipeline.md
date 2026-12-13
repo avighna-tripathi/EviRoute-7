@@ -20,4 +20,4 @@ python -m eviroute \
 
 Repeat `--document` to ingest more than one file. The CLI prints the provisional extractive answer and saves the complete JSON run. Use `RunRecord.model_validate_json(...)` to reload it. The API also accepts injected `Embedder`, `ClaimGenerator`, and `SupportVerifier` implementations for later GPU inference and semantic review.
 
-The fixed graph is equivalent to an explicit state graph for this first end-to-end path. It does not yet implement asynchronous worker execution, automatic Critic repair, checkpoint resume, or GPU model serving.
+The fixed graph is equivalent to an explicit state graph for this first end-to-end path. The Kaggle smoke notebook injects real embedding and language-model adapters into the same graph. It does not yet implement asynchronous worker execution, automatic Critic repair, checkpoint resume, or GPU model serving.
