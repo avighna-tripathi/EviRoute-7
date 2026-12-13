@@ -190,6 +190,10 @@ class CriticResult(Record):
             raise ValueError("keep requires a supported claim with no repair")
         if self.recommended_action == CriticAction.REVISE and not self.repair_required:
             raise ValueError("revise requires repair_required")
+        if self.recommended_action != CriticAction.KEEP and self.supported:
+            raise ValueError("only kept claims can be marked supported")
+        if self.recommended_action == CriticAction.REJECT and self.repair_required:
+            raise ValueError("rejected claims cannot be marked for revision")
         return self
 
 

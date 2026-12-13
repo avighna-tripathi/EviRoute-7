@@ -98,6 +98,8 @@ Memory must retain both supporting and conflicting claims. It must not silently 
 
 ## Critic result
 
+The Critic returns one decision per worker claim. `supported` means that the current verifier found adequate support and no blocking issue; it is not a measured truth label. `issues` contains machine-readable reasons such as `quote_not_in_chunk:c1`, `explicit_contradiction`, or `semantic_support_unverified`. `repair_required` is true for `revise` and false for `keep` or `reject`.
+
 ```json
 {
   "claim_id": "claim-0001",

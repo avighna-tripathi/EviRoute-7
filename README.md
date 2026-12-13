@@ -28,6 +28,8 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/agents.md`](docs/agents.md): specialist outputs and the mock/model boundary.
 - [`src/eviroute/memory.py`](src/eviroute/memory.py): claim grouping, conflict retention and regularized reliability estimation.
 - [`docs/memory.md`](docs/memory.md): Memory assumptions, estimator and limits.
+- [`src/eviroute/critic.py`](src/eviroute/critic.py): conservative claim review and structured repair decisions.
+- [`docs/critic.md`](docs/critic.md): Critic checks and verifier limits.
 - [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
 - [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
 - [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.

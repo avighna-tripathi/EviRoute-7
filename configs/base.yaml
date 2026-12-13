@@ -49,6 +49,7 @@ memory:
 critic:
   enabled: true
   require_evidence_for_claims: true
+  minimum_memory_probability: null  # Set only after memory scores are calibrated.
   correction_loop: false  # Enable after the first stable implementation.
 
 aggregation:
