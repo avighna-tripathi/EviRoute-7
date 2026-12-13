@@ -40,6 +40,11 @@ memory:
   method: dawid_skene_style
   retain_conflicts: true
   minimum_truth_probability: null  # Tune during evaluation.
+  truth_prior: 0.5
+  role_prior: 0.7  # Uncalibrated initial accuracy, not a measured value.
+  prior_strength: 4.0
+  max_iterations: 50
+  tolerance: 0.000001
 
 critic:
   enabled: true
