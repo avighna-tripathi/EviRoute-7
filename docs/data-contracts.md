@@ -129,6 +129,7 @@ In the current Executive, confidence is an uncalibrated heuristic fusion score. 
 ## Execution trace and complete run
 
 `TraceEvent` records the stage, status, timezone-aware start and end times, input and output IDs, and any error. `ExecutionTrace` stores the query, document IDs, events and configuration snapshot under the final answer's `trace_id`.
+An unsuccessful run can have an empty `document_ids` list if ingestion failed before any document was accepted. A completed `RunRecord` still requires at least one document and matching trace IDs.
 
 `RunRecord` bundles documents, chunks, routes, specialist claims, Memory records, Critic results, final answer and trace. Its validation checks that references resolve within the run, evidence quotes occur in their cited chunks, and the final answer's chunk citations come from its supporting claims. This check runs before a result is saved or evaluated.
 

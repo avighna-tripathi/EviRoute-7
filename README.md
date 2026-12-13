@@ -2,7 +2,7 @@
 
 A research implementation of evidence-routed long-context reasoning.
 
-The repository is being rebuilt from a clean baseline. Ingestion, adaptive routing and the structured specialist interface are implemented; later stages are being added step by step.
+The repository is being rebuilt from a clean baseline. A CPU-safe end-to-end pipeline now connects ingestion, routing, specialists, Memory, Critic and Executive. GPU model inference and benchmark evaluation are later stages.
 
 ## Current architecture
 
@@ -32,6 +32,8 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/critic.md`](docs/critic.md): Critic checks and verifier limits.
 - [`src/eviroute/executive.py`](src/eviroute/executive.py): cited answer synthesis and heuristic reliability fusion.
 - [`docs/executive.md`](docs/executive.md): aggregation formula, safeguards and limits.
+- [`src/eviroute/pipeline.py`](src/eviroute/pipeline.py): explicit stage graph, local embedding proxy and execution trace.
+- [`docs/pipeline.md`](docs/pipeline.md): end-to-end local run and failure trace behaviour.
 - [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
 - [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
 - [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.
@@ -44,4 +46,10 @@ python -m pip install -r requirements-local.txt
 python -m pytest
 ```
 
-Local mode will cover CPU-safe mocks and integration tests. Kaggle mode will run the real GPU models and benchmark experiments. The core implementation does not require a Google AI or ChatGPT API key.
+Run a local document through the pipeline:
+
+```bash
+python -m eviroute --query "What does the document report?" --document path/to/document.pdf --config configs/base.yaml --output run.json
+```
+
+The command saves the full validated run and trace to `run.json`. Local mode uses lexical hash embeddings and mock specialist extraction. It checks the pipeline and provenance; it does not provide a model-generated research answer. Kaggle mode will run real GPU models and benchmark experiments. The core implementation does not require a Google AI or ChatGPT API key.

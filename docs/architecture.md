@@ -90,6 +90,8 @@ Kaggle execution uses GPU inference for the real embedding and language models. 
 
 The core system does not require a Google AI API key or a ChatGPT API key. Hosted models may be added later as optional baselines or judges.
 
+The current implementation uses an explicit fixed stage graph in `pipeline.py`. It records stage inputs, outputs, timestamps and failures without adding LangGraph as a dependency.
+
 ## Research boundary
 
 The code and reports must distinguish:

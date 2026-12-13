@@ -239,7 +239,7 @@ class TraceEvent(Record):
 class ExecutionTrace(Record):
     trace_id: Identifier
     query: Identifier
-    document_ids: list[Identifier] = Field(min_length=1)
+    document_ids: list[Identifier] = Field(default_factory=list)
     events: list[TraceEvent] = Field(default_factory=list)
     config_snapshot: dict[str, Any] = Field(default_factory=dict)
 
