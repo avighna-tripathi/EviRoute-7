@@ -79,6 +79,20 @@ def test_generator_repairs_missing_status_and_list_uncertainty_once() -> None:
     assert "Validation error" in backend.calls[1][0][-1]["content"]
 
 
+def test_generator_retries_a_claim_that_only_repeats_the_question() -> None:
+    evidence = [{"chunk_id": "c1", "quote": "Example evidence"}]
+    backend = SequenceBackend([
+        json.dumps({"claim": "What does it say?", "evidence": evidence,
+                    "confidence": .7, "status": "supported"}),
+        json.dumps({"claim": "Example evidence", "evidence": evidence,
+                    "confidence": .7, "status": "supported"}),
+    ])
+    claim = SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(backend)).run(
+        "What does it say?", [chunk()])
+    assert claim.claim == "Example evidence"
+    assert len(backend.calls) == 2
+
+
 def test_support_verifier_uses_same_backend_contract() -> None:
     backend = FixedBackend('{"verdict":"supported"}')
     verifier = TransformersSupportVerifier(backend)
