@@ -119,3 +119,11 @@ Memory must retain both supporting and conflicting claims. It must not silently 
 ```
 
 The final answer must be traceable back to claims and source chunks. Confidence is a reported estimate, not a guarantee of correctness.
+
+## Execution trace and complete run
+
+`TraceEvent` records the stage, status, timezone-aware start and end times, input and output IDs, and any error. `ExecutionTrace` stores the query, document IDs, events and configuration snapshot under the final answer's `trace_id`.
+
+`RunRecord` bundles documents, chunks, routes, specialist claims, Memory records, Critic results, final answer and trace. Its validation checks that references resolve within the run, evidence quotes occur in their cited chunks, and the final answer's chunk citations come from its supporting claims. This check runs before a result is saved or evaluated.
+
+The Python definitions are in [`src/eviroute/schemas.py`](../src/eviroute/schemas.py). PDF page numbers start at 1. Character offsets start at 0 and use an exclusive end offset. TXT or DOCX content without a reliable page number uses `null`.
