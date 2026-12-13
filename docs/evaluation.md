@@ -19,3 +19,5 @@ The command saves a validated `case_id.run.json` for each completed case, a `cas
 **Evidence metrics:** routing and final-answer precision measure the fraction of selected chunks that contain a gold quote. Recall measures the fraction of gold quotes covered by at least one selected chunk. Overlapping chunks can each count as relevant. Metrics also report selected chunk count, distinct worker activations, summed stage latency, abstention rate and failure rate.
 
 Local lexical routing and mock workers require `--allow-local-smoke`. Such reports are marked `diagnostic_only`, even if a synthetic reference happens to match mock output. The included case checks the harness and provenance, not the paper's claimed accuracy. Actual benchmark selection, licenses, dataset versions, GPU model configuration, answer quality and calibration remain to be completed on Kaggle. Token usage is not measured in local mode.
+
+For a controlled answer-position and distractor diagnostic, see [the nine-case position suite](position-suite.md).

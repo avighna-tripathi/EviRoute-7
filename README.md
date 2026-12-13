@@ -36,6 +36,7 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/pipeline.md`](docs/pipeline.md): end-to-end local run and failure trace behaviour.
 - [`src/eviroute/evaluation.py`](src/eviroute/evaluation.py): JSONL evaluation cases, answer and evidence metrics, saved reports.
 - [`docs/evaluation.md`](docs/evaluation.md): case format, metric definitions and diagnostic boundaries.
+- [`docs/position-suite.md`](docs/position-suite.md): controlled answer-position and distractor cases, with local diagnostic results.
 - [`src/eviroute/comparison.py`](src/eviroute/comparison.py): paired adaptive, fixed-top-k and full-context comparisons.
 - [`docs/comparison.md`](docs/comparison.md): baseline definitions and fair comparison limits.
 - [`src/eviroute/gpu_models.py`](src/eviroute/gpu_models.py): shared Transformers model backend and structured claim/verifier adapters.
