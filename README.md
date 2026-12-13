@@ -19,5 +19,16 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/architecture.md`](docs/architecture.md): system design, formulas and research boundary.
 - [`docs/data-contracts.md`](docs/data-contracts.md): records exchanged between pipeline stages.
 - [`configs/base.yaml`](configs/base.yaml): initial local and Kaggle configuration.
+- [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
+- [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
+- [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.
+
+## Local setup
+
+```bash
+python -m venv .venv
+python -m pip install -r requirements-local.txt
+python -m pytest
+```
 
 Local mode will cover CPU-safe mocks and integration tests. Kaggle mode will run the real GPU models and benchmark experiments. The core implementation does not require a Google AI or ChatGPT API key.
