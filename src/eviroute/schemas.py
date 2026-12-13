@@ -101,12 +101,15 @@ class RoutingDecision(Record):
     adaptive_threshold: Score
     selected: bool
     roles: list[WorkerRole] = Field(default_factory=list)
+    role_affinities: dict[WorkerRole, Score] = Field(default_factory=dict)
     route_reason: RouteReason
 
     @model_validator(mode="after")
     def consistent_selection(self) -> RoutingDecision:
         if len(self.roles) != len(set(self.roles)):
             raise ValueError("routing roles must be unique")
+        if not set(self.roles) <= set(self.role_affinities) and self.role_affinities:
+            raise ValueError("selected roles must have recorded affinities")
         if self.selected != bool(self.roles):
             raise ValueError("selected routes must have roles; unselected routes must not")
         if self.route_reason == RouteReason.BELOW_THRESHOLD and self.selected:
