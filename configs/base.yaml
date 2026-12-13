@@ -69,6 +69,6 @@ models:
 
 evaluation:
   record_latency: true
-  record_token_usage: true
+  record_token_usage: false  # No model token accounting in local mode yet.
   record_evidence_metrics: true
   record_failure_cases: true

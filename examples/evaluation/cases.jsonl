@@ -1,0 +1,1 @@
+{"case_id":"latency-demo","query":"What latency was measured?","documents":["sample.txt"],"reference_answers":["12 ms"],"gold_evidence":[{"source_name":"sample.txt","quote":"12 ms"}]}

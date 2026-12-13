@@ -1,0 +1,1 @@
+The measured latency was 12 ms.

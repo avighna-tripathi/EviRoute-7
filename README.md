@@ -2,7 +2,7 @@
 
 A research implementation of evidence-routed long-context reasoning.
 
-The repository is being rebuilt from a clean baseline. A CPU-safe end-to-end pipeline now connects ingestion, routing, specialists, Memory, Critic and Executive. GPU model inference and benchmark evaluation are later stages.
+The repository is being rebuilt from a clean baseline. A CPU-safe end-to-end pipeline connects ingestion, routing, specialists, Memory, Critic and Executive. The evaluation harness is in place; real GPU model inference and benchmark runs are later stages.
 
 ## Current architecture
 
@@ -34,6 +34,8 @@ The seven logical specialist roles are Math, Logic, Fact, Code, Summary, Memory 
 - [`docs/executive.md`](docs/executive.md): aggregation formula, safeguards and limits.
 - [`src/eviroute/pipeline.py`](src/eviroute/pipeline.py): explicit stage graph, local embedding proxy and execution trace.
 - [`docs/pipeline.md`](docs/pipeline.md): end-to-end local run and failure trace behaviour.
+- [`src/eviroute/evaluation.py`](src/eviroute/evaluation.py): JSONL evaluation cases, answer and evidence metrics, saved reports.
+- [`docs/evaluation.md`](docs/evaluation.md): case format, metric definitions and diagnostic boundaries.
 - [`pyproject.toml`](pyproject.toml): package metadata and test configuration.
 - [`requirements-local.txt`](requirements-local.txt): lightweight local development setup.
 - [`requirements-kaggle.txt`](requirements-kaggle.txt): GPU-oriented Kaggle dependencies.
@@ -53,3 +55,11 @@ python -m eviroute --query "What does the document report?" --document path/to/d
 ```
 
 The command saves the full validated run and trace to `run.json`. Local mode uses lexical hash embeddings and mock specialist extraction. It checks the pipeline and provenance; it does not provide a model-generated research answer. Kaggle mode will run real GPU models and benchmark experiments. The core implementation does not require a Google AI or ChatGPT API key.
+
+Run the synthetic evaluation smoke test:
+
+```bash
+python -m eviroute.evaluation --dataset examples/evaluation/cases.jsonl --output-dir reports/local-smoke --allow-local-smoke
+```
+
+Its scores are marked `diagnostic_only`; they are not research results.

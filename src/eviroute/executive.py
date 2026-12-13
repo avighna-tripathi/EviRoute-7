@@ -161,7 +161,7 @@ def aggregate_answer(
     ))
     if not chosen:
         answer = FinalAnswer(
-            answer="Insufficient verified evidence to answer.", confidence=0.0,
+            answer="Insufficient verified evidence to answer.", confidence=0.0, abstained=True,
             uncertainties=["No claim passed Executive selection after Critic review."],
             trace_id=trace_id,
         )

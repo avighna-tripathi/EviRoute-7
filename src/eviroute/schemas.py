@@ -200,6 +200,7 @@ class CriticResult(Record):
 class FinalAnswer(Record):
     answer: Identifier
     confidence: Probability
+    abstained: bool = False
     supporting_claim_ids: list[Identifier] = Field(default_factory=list)
     supporting_chunk_ids: list[Identifier] = Field(default_factory=list)
     uncertainties: list[Identifier] = Field(default_factory=list)
@@ -207,6 +208,8 @@ class FinalAnswer(Record):
 
     @model_validator(mode="after")
     def evidence_or_uncertainty(self) -> FinalAnswer:
+        if self.abstained and (self.supporting_claim_ids or self.supporting_chunk_ids):
+            raise ValueError("abstained answers cannot cite supporting claims or chunks")
         if len(self.supporting_claim_ids) != len(set(self.supporting_claim_ids)):
             raise ValueError("supporting claim IDs must be unique")
         if len(self.supporting_chunk_ids) != len(set(self.supporting_chunk_ids)):
