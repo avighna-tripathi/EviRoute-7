@@ -52,10 +52,11 @@ def test_shared_backend_returns_a_validated_role_claim() -> None:
     assert "Example evidence" in backend.calls[0][0][1]["content"]
 
 
-def test_invalid_model_output_fails_instead_of_becoming_a_claim() -> None:
+def test_invalid_model_output_becomes_an_unsupported_claim() -> None:
     generator = TransformersClaimGenerator(FixedBackend("this is not JSON"))
-    with pytest.raises(ValueError, match="valid JSON"):
-        SpecialistAgent(AgentRole.FACT, generator).run("Question?", [chunk()])
+    claim = SpecialistAgent(AgentRole.FACT, generator).run("Question?", [chunk()])
+    assert claim.status.value == "unsupported"
+    assert claim.evidence == []
     bad_quote = FixedBackend(json.dumps({
         "claim": "Unsupported", "evidence": [{"chunk_id": "c1", "quote": "fabricated"}],
         "confidence": .9, "status": "supported",
@@ -106,9 +107,10 @@ def test_generator_uses_only_an_extractively_supported_plain_fallback() -> None:
     assert len(backend.calls) == 3
 
     backend = SequenceBackend([echoed, echoed, "Invented answer"])
-    with pytest.raises(ValueError, match="extractive fallback"):
-        SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(backend)).run(
-            "What does it say?", [chunk()])
+    unsupported = SpecialistAgent(AgentRole.FACT, TransformersClaimGenerator(backend)).run(
+        "What does it say?", [chunk()])
+    assert unsupported.status.value == "unsupported"
+    assert unsupported.evidence == []
 
 
 def test_plain_fallback_cites_exact_source_sentence_for_word_order_change() -> None:
@@ -137,8 +139,7 @@ def test_support_verifier_uses_same_backend_contract() -> None:
     backend.response = '```json\n{"verdict":"unknown"}\n```'
     assert verifier.assess(claim, claim.evidence).value == "unknown"
     backend.response = '{"verdict":"maybe"}'
-    with pytest.raises(ValueError, match="support verdict"):
-        verifier.assess(claim, claim.evidence)
+    assert verifier.assess(claim, claim.evidence).value == "unknown"
 
 
 def test_backend_is_lazy_without_gpu_download() -> None:

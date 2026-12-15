@@ -175,7 +175,7 @@ class TransformersClaimGenerator:
                                              max_input_tokens=self.max_input_tokens)
             try:
                 return validate(repaired)
-            except ValueError as repair_error:
+            except ValueError:
                 # Small chat models may answer reliably in prose while failing
                 # the JSON contract. This fallback accepts only a verbatim
                 # excerpt, so provenance is assigned deterministically.
@@ -214,9 +214,16 @@ class TransformersClaimGenerator:
                                 uncertainty="Word-aligned plain-text fallback used after invalid structured output; semantic support requires Critic review.",
                                 status="supported",
                             )
-                raise ValueError(
-                    "language model did not return valid JSON or an extractive fallback"
-                ) from repair_error
+                return GeneratedClaim(
+                    claim="Insufficient evidence to answer the question.",
+                    evidence=[],
+                    confidence=0,
+                    uncertainty=(
+                        "Specialist output was invalid and no extractively supported "
+                        "fallback was found."
+                    ),
+                    status="unsupported",
+                )
 
 
 class TransformersSupportVerifier:
@@ -248,5 +255,5 @@ class TransformersSupportVerifier:
             if not isinstance(payload, dict) or set(payload) != {"verdict"}:
                 raise ValueError("verifier response must contain only verdict")
             return SupportVerdict(payload["verdict"])
-        except (ValueError, KeyError) as exc:
-            raise ValueError("language model did not return a valid support verdict") from exc
+        except (ValueError, KeyError):
+            return SupportVerdict.UNKNOWN
